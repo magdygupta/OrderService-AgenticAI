@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>a8733896-23b5-42f2-88db-df5c284b16da</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Search.Documents" Version="12.2.0-beta.1" />
+    <PackageReference Include="CommunityToolkit.VectorData.AzureAISearch" Version="1.0.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
+    <PackageReference Include="Microsoft.SemanticKernel" Version="1.83.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Connectors.Google" Version="1.83.0-alpha" />
+    <PackageReference Include="PdfPig" Version="0.1.17-alpha-202612130028-f438e" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+  </ItemGroup>
+
+</Project>

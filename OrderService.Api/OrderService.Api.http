@@ -1,0 +1,31 @@
+@Host = http://localhost:5290
+
+
+### 0. Check Valid Gemini Models for Your Key
+GET https://generativelanguage.googleapis.com/v1beta/models?key=
+### 1. Health Check
+GET {{Host}}/health
+
+### 2. Trigger High-Value Refund (Blocked by HumanApprovalFilter)
+POST {{Host}}/api/agent/chat
+Content-Type: application/json
+
+{
+  "sessionId": "demo-1",
+  "userMessage": "Order ORD-1002 arrived damaged. Please check the order and process a full refund."
+}
+
+### 3. View Pending Supervisor Approvals (Copy the APR-XXXXXX ID)
+GET {{Host}}/api/agent/approvals
+
+### 4. Supervisor Approves the Action (Replace APR-XXXXXX with actual ID)
+POST {{Host}}/api/agent/approve/APR-6CC970
+
+### 5. Resume Chat to Complete the Refund
+POST {{Host}}/api/agent/chat
+Content-Type: application/json
+
+{
+  "sessionId": "demo-1",
+  "userMessage": "Supervisor has approved it. Please complete the refund now."
+}

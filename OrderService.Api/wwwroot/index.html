@@ -1,0 +1,707 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enterprise Order Agentic AI Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --warn: #f59e0b;
+            --ok: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* LOGIN SCREEN */
+        #loginView {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+
+            .login-card h1 {
+                margin: 0 0 6px;
+                font-size: 1.35rem;
+            }
+
+            .login-card p {
+                margin: 0 0 22px;
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+            .field label {
+                display: block;
+                font-size: 0.82rem;
+                color: var(--muted);
+                margin-bottom: 6px;
+            }
+
+            .field input {
+                width: 100%;
+                padding: 11px 12px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: #0f172a;
+                color: var(--text);
+                font-size: 0.95rem;
+            }
+
+                .field input:focus {
+                    outline: none;
+                    border-color: var(--accent);
+                }
+
+        .btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+            .btn:hover {
+                background: var(--accent-hover);
+            }
+
+        .btn-secondary {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+            .btn-secondary:hover {
+                border-color: var(--accent);
+                background: #172554;
+            }
+
+        .quick-accounts {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+            .quick-accounts span {
+                display: block;
+                font-size: 0.78rem;
+                color: var(--muted);
+                margin-bottom: 8px;
+            }
+
+        .account-pill {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 12px;
+            margin-bottom: 8px;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+        }
+
+            .account-pill:hover {
+                border-color: var(--accent);
+            }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge-supervisor {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .badge-compliance {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .error-msg {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        /* MAIN APP VIEW */
+        #appView {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            overflow: hidden;
+        }
+
+        .chat-col {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .msg {
+            max-width: 82%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.5;
+            font-size: 0.92rem;
+        }
+
+            .msg.user {
+                align-self: flex-end;
+                background: var(--accent);
+                color: white;
+            }
+
+            .msg.bot {
+                align-self: flex-start;
+                background: var(--panel);
+                border: 1px solid var(--border);
+            }
+
+        .loading-message {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+        }
+
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+            .loading-dots span {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--accent);
+                animation: loading-pulse 1.2s infinite ease-in-out;
+            }
+
+            .loading-dots span:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+
+            .loading-dots span:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+
+        @keyframes loading-pulse {
+            0%, 80%, 100% { opacity: 0.35; transform: scale(0.75); }
+            40% { opacity: 1; transform: scale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .loading-dots span {
+                animation: none;
+                opacity: 1;
+            }
+        }
+
+                .msg.bot table {
+                    border-collapse: collapse;
+                    width: 100%;
+                    margin: 8px 0;
+                    font-size: 0.84rem;
+                }
+
+                .msg.bot th, .msg.bot td {
+                    border: 1px solid var(--border);
+                    padding: 6px 10px;
+                    text-align: left;
+                }
+
+        .composer {
+            display: flex;
+            gap: 10px;
+            padding: 14px 20px;
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+        }
+
+            .composer input {
+                flex: 1;
+                padding: 11px 14px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: #0f172a;
+                color: var(--text);
+            }
+
+            .composer button {
+                width: auto;
+                padding: 0 20px;
+            }
+
+            .composer button:disabled {
+                background: var(--border);
+                cursor: not-allowed;
+                opacity: 0.7;
+            }
+
+        .side-col {
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: #0b1120;
+        }
+
+        .side-box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+            .side-box h3 {
+                margin: 0 0 10px;
+                font-size: 0.82rem;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+
+        .trace-item, .approval-item, .audit-item {
+            font-size: 0.78rem;
+            padding: 8px;
+            border-radius: 6px;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .approve-btn {
+            margin-top: 6px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            background: var(--ok);
+            color: #052e16;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginView">
+        <div class="login-card">
+            <h1>Agentic/RAG AI</h1>
+            <p>Sign in to access role-based analytics, PII controls, and HITL approvals.</p>
+
+            <div id="loginError" class="error-msg">Invalid email or password.</div>
+
+            <form id="loginForm">
+                <div class="field">
+                    <label for="email">Work Email</label>
+                    <input id="email" type="email" required placeholder="mangaldeepgupta@outlook.com" />
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" required placeholder="••••••••" />
+                </div>
+                <button type="submit" class="btn">Sign In</button>
+            </form>
+
+            <button id="googleBtn" type="button" class="btn btn-secondary" style="display:none;" onclick="location.href='/auth/login'">
+                Continue with Google OAuth
+            </button>
+
+            <div class="quick-accounts">
+                <span>Quick Fill Seeded Accounts (Password: <strong>Work@1234</strong>)</span>
+                <div class="account-pill" onclick="fillCredentials('mangaldeepgupta@outlook.com')">
+                    <div>
+                        <div><strong>mangaldeepgupta@outlook.com</strong></div>
+                        <div style="color:var(--muted);font-size:0.75rem;">PII Masked • Limit $1,000</div>
+                    </div>
+                    <span class="badge badge-supervisor">Supervisor</span>
+                </div>
+                <div class="account-pill" onclick="fillCredentials('mangalgupta.4321@gmail.com')">
+                    <div>
+                        <div><strong>mangalgupta.4321@gmail.com</strong></div>
+                        <div style="color:var(--muted);font-size:0.75rem;">PII Unmasked • Limit $5,000</div>
+                    </div>
+                    <span class="badge badge-compliance">ComplianceOfficer</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div id="appView">
+        <header>
+            <div><strong>Agentic/RAG AI</strong></div>
+            <div class="user-meta">
+                <span id="userDisplay"></span>
+                <span id="roleBadge" class="badge"></span>
+                <span id="piiStatus" style="font-size:0.78rem;color:var(--muted);"></span>
+                <button class="logout-btn" onclick="logout()">Sign Out</button>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <div class="chat-col">
+                <div id="messages"></div>
+                <form id="chatForm" class="composer">
+                    <input id="chatInput" type="text" placeholder="Ask about orders, customers, policies, or refunds..." required />
+                    <button id="sendButton" type="submit" class="btn">Send</button>
+                </form>
+            </div>
+
+            <div class="side-col">
+                <div class="side-box">
+                    <h3>Execution Trace</h3>
+                    <div id="traceList"><span style="color:var(--muted);font-size:0.8rem;">Send a prompt to inspect agent hops.</span></div>
+                </div>
+                <div class="side-box">
+                    <h3>Pending HITL Approvals</h3>
+                    <div id="approvalList"><span style="color:var(--muted);font-size:0.8rem;">No pending tickets.</span></div>
+                </div>
+                <div class="side-box">
+                    <h3>Governance Audit Trail</h3>
+                    <div id="auditList"><span style="color:var(--muted);font-size:0.8rem;">No audit events recorded yet.</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sessionId = "session-" + Math.random().toString(36).substring(2, 9);
+        const chatQueue = [];
+        let isProcessingChatQueue = false;
+
+        function fillCredentials(email) {
+            document.getElementById("email").value = email;
+            document.getElementById("password").value = "Work@1234";
+        }
+
+        async function checkSession() {
+            const res = await fetch("/auth/me");
+            const data = await res.json();
+
+            if (data.oAuthConfigured) {
+                document.getElementById("googleBtn").style.display = "block";
+            }
+
+            if (data.authenticated) {
+                showApp(data);
+            } else {
+                document.getElementById("loginView").style.display = "flex";
+                document.getElementById("appView").style.display = "none";
+            }
+        }
+
+        function showApp(user) {
+            document.getElementById("loginView").style.display = "none";
+            document.getElementById("appView").style.display = "flex";
+            document.getElementById("userDisplay").textContent = `${user.name} (${user.email})`;
+
+            const badge = document.getElementById("roleBadge");
+            badge.textContent = user.role;
+            const isPrivileged = user.role === "ComplianceOfficer" || user.role === "Admin";
+            badge.className = "badge " + (isPrivileged ? "badge-compliance" : "badge-supervisor");
+
+            document.getElementById("piiStatus").textContent = isPrivileged
+                ? "PII: Unmasked (Audit Mode)"
+                : "PII: Redacted";
+
+            loadApprovals();
+            loadAuditLogs();
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("loginError");
+            errBox.style.display = "none";
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            const res = await fetch("/auth/login-local", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+
+            if (!res.ok) {
+                errBox.style.display = "block";
+                return;
+            }
+
+            const data = await res.json();
+            showApp(data);
+        });
+
+        async function logout() {
+            await fetch("/auth/logout", { method: "POST" });
+            document.getElementById("messages").innerHTML = "";
+            checkSession();
+        }
+
+        function appendMessage(text, sender) {
+            const div = document.createElement("div");
+            div.className = "msg " + sender;
+            if (sender === "bot") {
+                div.innerHTML = marked.parse(text);
+            } else {
+                div.textContent = text;
+            }
+            const container = document.getElementById("messages");
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return div;
+        }
+
+        function appendLoadingMessage(status) {
+            const message = document.createElement("div");
+            message.className = "msg bot loading-message";
+            message.setAttribute("role", "status");
+            message.setAttribute("aria-live", "polite");
+
+            const dots = document.createElement("span");
+            dots.className = "loading-dots";
+            dots.setAttribute("aria-hidden", "true");
+            dots.innerHTML = "<span></span><span></span><span></span>";
+
+            const label = document.createElement("span");
+            label.textContent = status;
+            message.append(dots, label);
+
+            const container = document.getElementById("messages");
+            container.appendChild(message);
+            container.scrollTop = container.scrollHeight;
+            return { message, label };
+        }
+
+        function replaceLoadingMessage(message, text) {
+            message.className = "msg bot";
+            message.removeAttribute("role");
+            message.removeAttribute("aria-live");
+            message.innerHTML = marked.parse(text);
+
+            const container = document.getElementById("messages");
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function processChatQueue() {
+            if (isProcessingChatQueue) return;
+            isProcessingChatQueue = true;
+            const sendButton = document.getElementById("sendButton");
+            sendButton.disabled = true;
+            sendButton.textContent = "Waiting...";
+
+            try {
+                while (chatQueue.length > 0) {
+                    const item = chatQueue.shift();
+                    item.label.textContent = "Thinking...";
+
+                    try {
+                        const res = await fetch("/api/agent/chat", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ sessionId, userMessage: item.message })
+                        });
+
+                        if (res.status === 401) {
+                            item.loadingMessage.remove();
+                            for (const queuedItem of chatQueue.splice(0)) {
+                                replaceLoadingMessage(queuedItem.loadingMessage, "Not sent because your session expired.");
+                            }
+                            await checkSession();
+                            break;
+                        }
+
+                        const data = await res.json();
+                        if (!res.ok) {
+                            replaceLoadingMessage(item.loadingMessage, data.detail || data.message || `Request failed (${res.status}).`);
+                            continue;
+                        }
+
+                        replaceLoadingMessage(item.loadingMessage, data.reply || data.detail || "No response.");
+                        renderTraces(data.executionTrace || []);
+                        loadApprovals();
+                        loadAuditLogs();
+                    } catch (error) {
+                        replaceLoadingMessage(item.loadingMessage, `Request failed: ${error.message || "Unable to reach the service."}`);
+                    }
+                }
+            } finally {
+                isProcessingChatQueue = false;
+                sendButton.disabled = false;
+                sendButton.textContent = "Send";
+            }
+        }
+
+        document.getElementById("chatForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const input = document.getElementById("chatInput");
+            const msg = input.value.trim();
+            if (!msg || isProcessingChatQueue || chatQueue.length > 0) return;
+
+            appendMessage(msg, "user");
+            input.value = "";
+            const loading = appendLoadingMessage("Queued...");
+            chatQueue.push({ message: msg, loadingMessage: loading.message, label: loading.label });
+            processChatQueue();
+        });
+
+        function renderTraces(traces) {
+            const el = document.getElementById("traceList");
+            if (!traces.length) return;
+            el.innerHTML = traces.map(t =>
+                `<div class="trace-item"><strong>${t.agentName}</strong> (${t.elapsedMs}ms)<br/><span style="color:var(--muted)">${t.actionSummary}</span></div>`
+            ).join("");
+        }
+
+        async function loadApprovals() {
+            const res = await fetch("/api/agent/approvals");
+            if (!res.ok) return;
+            const list = await res.json();
+            const el = document.getElementById("approvalList");
+
+            if (!list.length) {
+                el.innerHTML = `<span style="color:var(--muted);font-size:0.8rem;">No pending tickets.</span>`;
+                return;
+            }
+
+            el.innerHTML = list.map(a => `
+            <div class="approval-item">
+              <div><strong>${a.approvalId}</strong> • ${a.targetEntityId} ($${a.amount})</div>
+              <div style="color:var(--muted);margin-top:3px;">${a.reason}</div>
+              ${a.isApproved
+                    ? `<div style="color:var(--ok);margin-top:5px;">✔ Approved by ${a.approvedByEmail || "Approver"}</div>`
+                    : `<button class="btn approve-btn" onclick="approveTicket('${a.approvalId}')">Approve Ticket (${a.requiredApproverRole})</button>`}
+            </div>
+          `).join("");
+        }
+
+        async function loadAuditLogs() {
+            const res = await fetch("/api/audit-logs");
+            if (!res.ok) return;
+            const logs = await res.json();
+            const el = document.getElementById("auditList");
+
+            if (!logs.length) {
+                el.innerHTML = `<span style="color:var(--muted);font-size:0.8rem;">No audit events recorded yet.</span>`;
+                return;
+            }
+
+            el.innerHTML = logs.slice(0, 8).map(l => `
+            <div class="audit-item">
+              <div><strong>${l.eventType}</strong> • <span style="color:var(--warn)">${l.outcome}</span></div>
+              <div style="color:var(--muted);margin-top:2px;">${l.operatorRole} (${l.operatorEmail})</div>
+              <div style="color:var(--muted);margin-top:2px;">${l.details}</div>
+            </div>
+          `).join("");
+        }
+
+        async function approveTicket(id) {
+            const res = await fetch(`/api/agent/approve/${id}`, { method: "POST" });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.message || "Forbidden");
+                return;
+            }
+            appendMessage(`✅ ${data.message}`, "bot");
+            loadApprovals();
+            loadAuditLogs();
+        }
+
+        checkSession();
+    </script>
+</body>
+</html>

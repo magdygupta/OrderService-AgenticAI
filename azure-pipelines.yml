@@ -1,0 +1,122 @@
+trigger:
+  branches:
+    include:
+      - main
+
+# Optional explicit PR trigger (branch policy Build Validation also triggers PR runs)
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+stages:
+  # =========================================================================
+  # STAGE 1: CI - Runs on BOTH Pull Requests and Merges to main
+  # =========================================================================
+  - stage: BuildAndTest
+    displayName: 'Build, Test & Publish Artifact'
+    jobs:
+      - job: BuildJob
+        displayName: 'Build .NET 10 API & Run xUnit Tests'
+        steps:
+          - task: UseDotNet@2
+            displayName: 'Use .NET 10.x SDK'
+            inputs:
+              packageType: 'sdk'
+              version: '10.x'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Restore NuGet Packages'
+            inputs:
+              command: 'restore'
+              projects: '**/*.csproj'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Build Projects ($(buildConfiguration))'
+            inputs:
+              command: 'build'
+              projects: '**/*.csproj'
+              arguments: '--configuration $(buildConfiguration) --no-restore'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Run xUnit Automated Tests'
+            inputs:
+              command: 'test'
+              projects: '**/*Tests.csproj'
+              arguments: '--configuration $(buildConfiguration) --no-build --collect:"XPlat Code Coverage"'
+              publishTestResults: true
+            env:
+              AI__Endpoint: 'https://example.invalid/v1/'
+              AI__ApiKey: 'test-only-placeholder'
+              RAG__Url: 'https://example.invalid'
+              RAG__Key: 'test-only-placeholder'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Publish Web API Artifact'
+            inputs:
+              command: 'publish'
+              publishWebProjects: false
+              projects: '**/OrderService.Api.csproj'
+              arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+              zipAfterPublish: true
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Upload Drop Artifact'
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'drop'
+              publishLocation: 'Container'
+
+  # =========================================================================
+  # STAGE 2: CD (Dev) - Runs ONLY after merge to main (Skipped on PRs)
+  # =========================================================================
+  - stage: DeployDev
+    displayName: 'Deploy to Development'
+    dependsOn: BuildAndTest
+    condition: >-
+      and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - deployment: DeployWebAppDev
+        displayName: 'Deploy API to Dev App Service'
+        environment: 'Development'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Azure Web App Deploy (Dev)'
+                  inputs:
+                    azureSubscription: 'Azure-FreeTrial-SC'
+                    appType: 'webApp'
+                    appName: 'orderservice-api-mangal'
+                    package: '$(Pipeline.Workspace)/drop/*.zip'
+
+ # =========================================================================
+  # STAGE 3: CD (Prod) - Runs ONLY after DeployDev succeeds + Manual Approval
+  # =========================================================================
+  - stage: DeployProd
+    displayName: 'Deploy to Production'
+    dependsOn: DeployDev
+    condition: >-
+      and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - deployment: DeployWebAppProd
+        displayName: 'Deploy API to Production (Approval Gated)'
+        environment: 'Production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Azure Web App Deploy (Prod)'
+                  inputs:
+                    azureSubscription: 'Azure-FreeTrial-SC'
+                    appType: 'webApp'
+                    appName: 'orderservice-api-mangal-prod'
+                    package: '$(Pipeline.Workspace)/drop/*.zip'
